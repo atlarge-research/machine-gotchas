@@ -10,7 +10,7 @@ This repo contains documents/findings for certain machines' weird behaviors/char
 ```
 Under stock RADV, keep each Vulkan host import below 4 GiB.
 Imports of ≥4 GiB either fail, or report success but map only part of the range. The first GPU access beyond the mapped part gives `VK_ERROR_DEVICE_LOST`.
-- RADV Version: 25.0.7 (fixed in Mesa main by `align64`)
+- RADV Version: 25.0.7
 - Vulkan Version: 1.4.305
 - Evidence: 4096 MiB import → `VK_ERROR_UNKNOWN`; 4100 MiB import → success, only 4 MiB mapped, first GPU write past 4 MiB → `VK_ERROR_DEVICE_LOST`.
 - Root cause: RADV driver bug. `src/amd/common/ac_linux_drm.c`: `ac_drm_bo_va_op()` uses the 32-bit `ALIGN()` macro from `util/u_math.h` on a 64-bit size. Normal allocations use `radv_amdgpu_bo_va_op()` (`align64`) and are unaffected.
